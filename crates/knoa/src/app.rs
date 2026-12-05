@@ -49,7 +49,6 @@ pub fn init(cx: &mut App) -> anyhow::Result<()> {
     settings::adopt_legacy(&mut database.write(), cx)
         .context("moving settings into the workspace")?;
     let library = cx.new(|cx| Library::new(Arc::new(database), cx));
-    housekeeping::run(&library, paths.thumbnails(), cx);
     backdrop::remove_unused_copies(paths.support.clone(), cx);
     sync::init(&library, cx);
     let fetcher = Arc::new(knoa_fetch::Fetcher::new(paths.thumbnails())?);
@@ -58,6 +57,7 @@ pub fn init(cx: &mut App) -> anyhow::Result<()> {
     // Before the organizer's first round, so it knows whether the cloud has the queue.
     Cloud::init(library.clone(), fetcher.clone(), cx);
     Thumbnails::init(library.clone(), fetcher, cx);
+    housekeeping::start(&library, paths.thumbnails(), cx);
     ai::connect(cx);
     bridge::register(cx);
     bridge::listen(&paths.bridge_socket(), library.clone(), cx);

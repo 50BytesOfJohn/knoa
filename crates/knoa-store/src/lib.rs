@@ -5,6 +5,7 @@
 //! thread, with one read-write connection and one read-only connection to the same file.
 
 mod add_link;
+mod cached_images;
 mod edits;
 mod folders;
 mod identity;
