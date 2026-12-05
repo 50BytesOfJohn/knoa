@@ -3,6 +3,11 @@
 What changed in each Knoa release. Downloads are on the
 [releases page](https://github.com/50BytesOfJohn/knoa/releases).
 
+## [0.13.1](https://github.com/50BytesOfJohn/knoa/releases/tag/v0.13.1) - 2026-12-05
+
+### Fixed
+
+- Fix thumbnails lost when macOS empties the cache ([#58](https://github.com/50BytesOfJohn/knoa/pull/58))
 ## [0.13.0](https://github.com/50BytesOfJohn/knoa/releases/tag/v0.13.0) - 2026-11-26
 
 ### Changed
