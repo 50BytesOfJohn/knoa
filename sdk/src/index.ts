@@ -12,3 +12,4 @@ export * from "./select";
 export type { SocketFactory, SocketLike } from "./socket";
 export * from "./storage";
 export * from "./tag";
+export * from "./products";

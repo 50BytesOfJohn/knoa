@@ -5,6 +5,7 @@ import type {
 	BookmarkFolder,
 	BookmarkId,
 	BookmarkTag,
+	ProductMatch,
 	Folder,
 	FolderId,
 	Workspace,
@@ -13,6 +14,7 @@ import type {
 import type { Tables } from "./tables";
 
 export interface Library {
+	productMatches: ProductMatch[];
 	/** In switcher order. */
 	workspaces: Workspace[];
 	workspace: Map<WorkspaceId, Workspace>;
@@ -51,7 +53,19 @@ export function buildLibrary(tables: Tables): Library {
 	const workspaces = [...workspace.values()].sort(
 		(a, b) => a.position - b.position || a.name.localeCompare(b.name),
 	);
-	return { workspaces, workspace, folder, bookmark, tags, folders };
+	const productMatches = [...tables.product_match.values()].filter((row) => {
+		const a = bookmark.get(row.bookmark_id);
+		return a && a.workspace_id === bookmark.get(row.other_id)?.workspace_id;
+	});
+	return {
+		workspaces,
+		workspace,
+		folder,
+		bookmark,
+		tags,
+		folders,
+		productMatches,
+	};
 }
 
 function push<K, V>(map: Map<K, V[]>, key: K, value: V) {

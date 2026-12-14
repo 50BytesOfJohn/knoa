@@ -21,6 +21,7 @@ struct Step {
 #[test]
 fn every_server_answer_in_the_fixtures_round_trips() {
     let files = [
+        include_str!("../../../sdk/fixtures/product-matches.json"),
         include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../sdk/fixtures/create-and-pull.json"

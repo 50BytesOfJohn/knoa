@@ -55,6 +55,7 @@
     "description": "A physical or digital product for sale: shop page, product listing.",
     "key_facts": ["price", "brand"],
     "fields": [
+      { "name": "gtin", "type": "text", "description": "GTIN, EAN or UPC barcode digits explicitly printed for this exact variant, preserving leading zeros. Never infer or use a store SKU." },
       { "name": "brand", "type": "text", "description": "Brand or maker" },
       { "name": "price", "type": "number", "description": "Price as a number" },
       { "name": "currency", "type": "text", "description": "ISO currency code" },

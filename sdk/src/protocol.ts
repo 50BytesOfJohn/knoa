@@ -28,7 +28,12 @@ export type BookmarkId = string;
 export type Origin = "ai" | "user";
 
 /** `queued`: waiting for the cloud organizer. Devices keep their own queue states local. */
-export const BOOKMARK_STATUSES = ["new", "queued", "organized", "failed"] as const;
+export const BOOKMARK_STATUSES = [
+	"new",
+	"queued",
+	"organized",
+	"failed",
+] as const;
 export type BookmarkStatus = (typeof BOOKMARK_STATUSES)[number];
 
 export interface ListedTag {
@@ -134,7 +139,15 @@ export interface BookmarkText {
 	text: string;
 }
 
+/** One decision per pair, keyed by the two ascending bookmark UUIDs separated by /. */
+export interface ProductMatch {
+	bookmark_id: BookmarkId;
+	other_id: BookmarkId;
+	linked: boolean;
+}
+
 export interface Rows {
+	product_match: ProductMatch;
 	workspace: Workspace;
 	folder: Folder;
 	bookmark: Bookmark;
@@ -152,6 +165,7 @@ export const ENTITIES = [
 	"bookmark_tag",
 	"bookmark_folder",
 	"bookmark_text",
+	"product_match",
 ] as const satisfies readonly Entity[];
 
 /**
@@ -278,7 +292,7 @@ export type Change = {
 	);
 }[Entity];
 
-/** `GET /v1/sync/pull?cursor=0&limit=1000&texts=1`. `texts=1` includes `bookmark_text`. */
+/** `GET /v1/sync/pull?cursor=0&limit=1000&texts=1`. `texts=1` includes `bookmark_text`. `products=1` includes `product_match`. */
 export interface PullResponse {
 	/** Ordered by version. Parents can come after their children: apply without assuming order. */
 	changes: Change[];

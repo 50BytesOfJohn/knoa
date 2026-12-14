@@ -11,6 +11,7 @@ mod folders;
 mod identity;
 mod import;
 mod jobs;
+mod products;
 mod read;
 mod schema;
 mod search;
@@ -29,6 +30,7 @@ pub use add_link::{AddOutcome, AddedLink, NewLink};
 pub use identity::BookmarkIdentity;
 pub use import::{ImportReport, NewBookmarks};
 pub use jobs::Job;
+pub use products::{Listing, Match as ProductMatch, Price, Products};
 pub use read::Counts;
 pub use sync::{AccountRows, CloudJob, Settled, ThumbnailDownload, ThumbnailUpload};
 

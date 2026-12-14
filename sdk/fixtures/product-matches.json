@@ -1,0 +1,157 @@
+{
+	"about": "Link and then separate the same pair of product bookmarks.",
+	"steps": [
+		{
+			"push": {
+				"mutations": [
+					{
+						"mid": "m1",
+						"entity": "workspace",
+						"key": "11111111-1111-4111-8111-111111111111",
+						"actor": "user",
+						"op": "put",
+						"data": {
+							"name": "Personal"
+						}
+					},
+					{
+						"mid": "m2",
+						"entity": "bookmark",
+						"key": "22222222-2222-4222-8222-222222222222",
+						"actor": "user",
+						"op": "put",
+						"data": {
+							"workspace_id": "11111111-1111-4111-8111-111111111111",
+							"url": "https://shop2.example/item",
+							"added_at": 2,
+							"kind": "product"
+						}
+					},
+					{
+						"mid": "m3",
+						"entity": "bookmark",
+						"key": "33333333-3333-4333-8333-333333333333",
+						"actor": "user",
+						"op": "put",
+						"data": {
+							"workspace_id": "11111111-1111-4111-8111-111111111111",
+							"url": "https://shop3.example/item",
+							"added_at": 3,
+							"kind": "product"
+						}
+					},
+					{
+						"mid": "m4",
+						"entity": "product_match",
+						"key": "22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333",
+						"actor": "user",
+						"op": "put",
+						"data": {
+							"bookmark_id": "22222222-2222-4222-8222-222222222222",
+							"other_id": "33333333-3333-4333-8333-333333333333",
+							"linked": true
+						}
+					}
+				]
+			},
+			"expect": {
+				"results": [
+					{
+						"mid": "m1",
+						"status": "applied"
+					},
+					{
+						"mid": "m2",
+						"status": "applied"
+					},
+					{
+						"mid": "m3",
+						"status": "applied"
+					},
+					{
+						"mid": "m4",
+						"status": "applied"
+					}
+				],
+				"version": 4
+			}
+		},
+		{
+			"pull": {
+				"cursor": 3,
+				"limit": 100,
+				"texts": false,
+				"products": true
+			},
+			"expect": {
+				"cursor": 4,
+				"more": false,
+				"changes": [
+					{
+						"entity": "product_match",
+						"key": "22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333",
+						"version": 4,
+						"deleted": false,
+						"data": {
+							"bookmark_id": "22222222-2222-4222-8222-222222222222",
+							"other_id": "33333333-3333-4333-8333-333333333333",
+							"linked": true
+						}
+					}
+				]
+			}
+		},
+		{
+			"push": {
+				"mutations": [
+					{
+						"mid": "m5",
+						"entity": "product_match",
+						"key": "22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333",
+						"actor": "user",
+						"op": "put",
+						"data": {
+							"bookmark_id": "22222222-2222-4222-8222-222222222222",
+							"other_id": "33333333-3333-4333-8333-333333333333",
+							"linked": false
+						}
+					}
+				]
+			},
+			"expect": {
+				"results": [
+					{
+						"mid": "m5",
+						"status": "applied"
+					}
+				],
+				"version": 5
+			}
+		},
+		{
+			"pull": {
+				"cursor": 4,
+				"limit": 100,
+				"texts": false,
+				"products": true
+			},
+			"expect": {
+				"cursor": 5,
+				"more": false,
+				"changes": [
+					{
+						"entity": "product_match",
+						"key": "22222222-2222-4222-8222-222222222222/33333333-3333-4333-8333-333333333333",
+						"version": 5,
+						"deleted": false,
+						"data": {
+							"bookmark_id": "22222222-2222-4222-8222-222222222222",
+							"other_id": "33333333-3333-4333-8333-333333333333",
+							"linked": false
+						}
+					}
+				]
+			}
+		}
+	]
+}

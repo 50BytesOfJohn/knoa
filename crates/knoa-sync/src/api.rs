@@ -82,6 +82,7 @@ impl Api {
         url.query_pairs_mut()
             .append_pair("cursor", &cursor.to_string())
             .append_pair("limit", &MAX_PULL.to_string())
+            .append_pair("products", "1")
             .append_pair("texts", if texts { "1" } else { "0" });
         self.json(|http, token| http.get(url.clone()).bearer_auth(token))
             .await

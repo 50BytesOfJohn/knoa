@@ -130,6 +130,37 @@ pub(super) fn delete_folder_link(conn: &Connection, key: &str) -> Result<Outcome
     Ok(Outcome::Done)
 }
 
+pub(super) fn product_match(conn: &Connection, key: &str, linked: Option<bool>) -> Result<Outcome> {
+    if has_pending(conn, Entity::ProductMatch, key)? {
+        return Ok(Outcome::Done);
+    }
+    let missing = if linked.is_some() {
+        Outcome::WaitsForParent
+    } else {
+        Outcome::Done
+    };
+    let Some((a, other)) = split(conn, key)? else {
+        return Ok(missing);
+    };
+    let Some(b) = ids::local_id(conn, Table::Bookmarks, other)? else {
+        return Ok(missing);
+    };
+    let (a, b) = (a.min(b), a.max(b));
+    if let Some(linked) = linked {
+        conn.execute(
+            "INSERT INTO product_matches(first_id,second_id,linked) VALUES(?1,?2,?3)
+            ON CONFLICT DO UPDATE SET linked=excluded.linked",
+            params![a, b, linked],
+        )?;
+    } else {
+        conn.execute(
+            "DELETE FROM product_matches WHERE first_id=?1 AND second_id=?2",
+            params![a, b],
+        )?;
+    }
+    Ok(Outcome::Done)
+}
+
 pub(super) fn put_text(conn: &Connection, key: &str, text: &str) -> Result<Outcome> {
     set_text(conn, key, Some(text), Outcome::WaitsForParent)
 }

@@ -189,7 +189,9 @@ export function editBookmark(
 		data.summary = summary;
 		data.summary_origin = "user";
 	}
-	return Object.keys(data).length > 0 ? put("bookmark", bookmark.id, data) : null;
+	return Object.keys(data).length > 0
+		? put("bookmark", bookmark.id, data)
+		: null;
 }
 
 export function setUpNext(id: BookmarkId, upNext: boolean): Mutation {
@@ -258,5 +260,19 @@ export function removeFromFolder(
 		origin: "user",
 		probability: null,
 		excluded: true,
+	});
+}
+
+export function matchProducts(
+	a: BookmarkId,
+	b: BookmarkId,
+	linked: boolean,
+): Mutation {
+	if (a === b) throw new Error("A product cannot match itself");
+	const [bookmark_id, other_id] = a < b ? [a, b] : [b, a];
+	return put("product_match", bookmark_id + "/" + other_id, {
+		bookmark_id,
+		other_id,
+		linked,
 	});
 }

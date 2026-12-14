@@ -121,6 +121,7 @@ fn park(conn: &Connection, key: &str, reason: BlockReason) -> Result<bool> {
     conn.execute(
         "DELETE FROM outbox
          WHERE (entity IN (?2, ?3) AND key = ?1)
+            OR (entity='product_match' AND (substr(key,1,36)=?1 OR substr(key,-36)=?1))
             OR (entity IN (?4, ?5) AND substr(key, 1, length(?1) + 1) = ?1 || '/')",
         params![
             key,
@@ -141,6 +142,16 @@ fn about_parked(conn: &Connection, row: Option<&(Entity, String)>) -> Result<boo
     let bookmark = match entity {
         Entity::Bookmark | Entity::BookmarkText => key,
         Entity::BookmarkTag | Entity::BookmarkFolder => key.split('/').next().unwrap_or(key),
+        Entity::ProductMatch => {
+            for id in key.split('/') {
+                if let Some(local) = ids::local_id(conn, Table::Bookmarks, id)?
+                    && delivery::is_blocked(conn, local)?
+                {
+                    return Ok(true);
+                }
+            }
+            return Ok(false);
+        }
         Entity::Workspace | Entity::Folder => return Ok(false),
     };
     match ids::local_id(conn, Table::Bookmarks, bookmark)? {

@@ -173,7 +173,14 @@ fn fields_for(kind: Kind, item: &Value) -> Fields {
         ],
         Kind::Video => &[("duration", "duration"), ("published", "uploadDate")],
         Kind::Book => &[("author", "author"), ("pages", "numberOfPages")],
-        Kind::Product => &[("brand", "brand")],
+        Kind::Product => &[
+            ("brand", "brand"),
+            ("gtin", "gtin"),
+            ("gtin", "gtin8"),
+            ("gtin", "gtin12"),
+            ("gtin", "gtin13"),
+            ("gtin", "gtin14"),
+        ],
         Kind::Podcast => &[("duration", "duration"), ("published", "datePublished")],
         Kind::Place => &[
             ("city", "address.addressLocality"),
@@ -229,6 +236,18 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn product_barcode_keeps_leading_zeros_and_ignores_shop_sku() {
+        let items = [
+            json!({"@type":"Product","brand":{"name":"Sony"},"gtin12":"036000291452","sku":"12345678"}),
+        ];
+        let (_, fields) = structured(&compact(&items)).unwrap();
+        assert_eq!(
+            Value::Object(fields),
+            json!({"brand":"Sony","gtin":"036000291452"})
+        );
+    }
 
     #[test]
     fn movie_fields_come_from_json_ld() {

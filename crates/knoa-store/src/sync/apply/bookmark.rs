@@ -58,7 +58,8 @@ pub(super) fn delete(conn: &Connection, key: &str) -> Result<Outcome> {
     release_orphans(
         conn,
         "entity IN ('bookmark_tag', 'bookmark_folder', 'bookmark_text')
-         AND json_extract(change, '$.data.bookmark_id') = ?1",
+         AND json_extract(change, '$.data.bookmark_id') = ?1
+         OR (entity='product_match' AND ?1 IN (json_extract(change,'$.data.bookmark_id'),json_extract(change,'$.data.other_id')))",
         key,
     )
     .map(|()| Outcome::Done)

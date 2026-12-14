@@ -91,6 +91,10 @@ fn apply_one(conn: &Connection, change: Change) -> Result<Outcome> {
         Changed::BookmarkTag(RowState::Deleted) => links::delete_tag(conn, key),
         Changed::BookmarkFolder(RowState::Live(row)) => links::put_folder_link(conn, key, &row),
         Changed::BookmarkFolder(RowState::Deleted) => links::delete_folder_link(conn, key),
+        Changed::ProductMatch(RowState::Live(row)) => {
+            links::product_match(conn, key, Some(row.linked))
+        }
+        Changed::ProductMatch(RowState::Deleted) => links::product_match(conn, key, None),
         Changed::BookmarkText(RowState::Live(row)) => links::put_text(conn, key, &row.text),
         Changed::BookmarkText(RowState::Deleted) => links::delete_text(conn, key),
     }

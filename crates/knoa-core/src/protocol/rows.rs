@@ -153,3 +153,11 @@ pub struct BookmarkText {
     pub bookmark_id: String,
     pub text: String,
 }
+
+/// One user's decision, keyed by the two bookmark UUIDs in ascending order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProductMatch {
+    pub bookmark_id: String,
+    pub other_id: String,
+    pub linked: bool,
+}

@@ -28,6 +28,7 @@ pub use device::{CloudJob, ThumbnailDownload, ThumbnailUpload};
 pub use link::AccountRows;
 pub(crate) use recorder::Recorder;
 pub(crate) use rows::page_text;
+pub(crate) use snapshot::record_products;
 pub use unsent::Settled;
 
 use crate::{Result, Store};
