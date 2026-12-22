@@ -37,8 +37,13 @@ function nameOf(b: Bookmark) {
 	const brand = normalize(raw);
 	if (!brand) return null;
 	const title = b.title.trim().toLowerCase();
+	const code = b.fields.model;
 	const name = normalize(
-		b.site && title.endsWith(b.site) ? title.slice(0, -b.site.length) : title,
+		typeof code === "string" && /[0-9]/u.test(code)
+			? code
+			: b.site && title.endsWith(b.site)
+				? title.slice(0, -b.site.length)
+				: title,
 	);
 	const model = name.startsWith(brand + " ")
 		? name.slice(brand.length + 1)

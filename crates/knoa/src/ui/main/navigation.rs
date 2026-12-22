@@ -53,7 +53,13 @@ impl MainView {
     pub(super) fn select_first(&mut self, cx: &mut Context<'_, MainView>) {
         let first = match self.events_order(cx) {
             Some(order) => order.first().copied(),
-            None => self.layout.results.first().map(|b| b.id),
+            None => self
+                .layout
+                .layout
+                .cards
+                .first()
+                .and_then(|card| self.layout.results.get(card.index))
+                .map(|b| b.id),
         };
         if let Some(first) = first {
             self.set_selected(Some(first), cx);
@@ -120,12 +126,17 @@ impl MainView {
     /// Scrolls just enough to bring the card fully into view.
     fn reveal(&self, card: &Placed, window: &Window) {
         let top_inset = cards_top();
+        let bar = if self.layout.is_products() {
+            super::content::PRODUCT_BAR
+        } else {
+            0.
+        };
         let viewport = f32::from(window.viewport_size().height);
         let scroll_top = -f32::from(self.scroll.offset().y);
         let card_top = card.y + top_inset;
         let card_bottom = card_top + card.height;
-        let new_top = if card_top - top_inset < scroll_top {
-            card_top - top_inset - 12.
+        let new_top = if card_top - top_inset - bar < scroll_top {
+            card_top - top_inset - bar - 12.
         } else if card_bottom > scroll_top + viewport {
             card_bottom - viewport + 24.
         } else {

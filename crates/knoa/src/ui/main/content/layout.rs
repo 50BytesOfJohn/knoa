@@ -40,6 +40,7 @@ pub struct LayoutCache {
     key: Option<LayoutKey>,
     pub arrangement: Arrangement,
     pub groups: Vec<Group>,
+    pub(super) offers: Vec<super::products::Offer>,
     pub layout: Layout,
     pub results: Arc<Vec<Bookmark>>,
 }
@@ -49,6 +50,7 @@ struct LayoutKey {
     /// The result list's address: the library keeps the same list while its rows don't
     /// change.
     results: usize,
+    products: bool,
     arrangement: Arrangement,
     width: u32,
     columns: usize,
@@ -59,6 +61,12 @@ struct LayoutKey {
     today: Option<Date>,
     /// Group labels and card text change with the language.
     language: Language,
+}
+
+impl LayoutCache {
+    pub(in crate::ui::main) fn is_products(&self) -> bool {
+        self.key.as_ref().is_some_and(|key| key.products)
+    }
 }
 
 impl Arrangement {
@@ -113,6 +121,7 @@ impl MainView {
         let now = by_date.then(Zoned::now);
         let key = LayoutKey {
             results: Arc::as_ptr(&results) as usize,
+            products: library.place() == Place::Products,
             arrangement,
             width: width.round() as u32,
             columns,
@@ -122,6 +131,18 @@ impl MainView {
             language: i18n::language(),
         };
         if self.layout.key.as_ref() == Some(&key) {
+            return;
+        }
+        if key.products {
+            let (layout, offers) =
+                super::products::layout(&results, library.products(), width, top);
+            self.layout = LayoutCache {
+                key: Some(key),
+                layout,
+                offers,
+                results,
+                ..Default::default()
+            };
             return;
         }
         let groups = arrangement.groups(&results, now.as_ref());
@@ -144,6 +165,7 @@ impl MainView {
             key: Some(key),
             arrangement,
             groups,
+            offers: Vec::new(),
             layout,
             results,
         };

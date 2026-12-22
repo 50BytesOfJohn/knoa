@@ -160,3 +160,16 @@ fn synced_decision_waits_for_both_offers_and_pending_local_rejection_wins() -> R
     assert!(store.product_decisions(WORKSPACE)?.is_empty());
     Ok(())
 }
+
+#[test]
+fn model_and_variant_match_across_languages() {
+    let identity = |title: &str, model: &str| {
+        let fields = serde_json::from_value(json!({"brand":"Sony","model":model})).unwrap();
+        product_name(&fields, title, "shop.example")
+    };
+    let black = identity("Słuchawki Sony WH-1000XM5 Czarny", "WH-1000XM5 black");
+    assert!(black.is_some());
+    assert_eq!(black, identity("Sony WH-1000XM5 Zwart", "WH 1000XM5 Black"));
+    assert_ne!(black, identity("Sony WH-1000XM5", "WH-1000XM5 silver"));
+    assert_ne!(black, identity("Sony WH-1000XM5", "WH-1000XM5SA black"));
+}

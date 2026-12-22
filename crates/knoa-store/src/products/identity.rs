@@ -9,7 +9,12 @@ pub(super) fn product_name(fields: &Fields, title: &str, site: &str) -> Option<(
     }
     let title = title.trim().to_lowercase();
     let title = title.strip_suffix(site).unwrap_or(&title);
-    let name = normalize(title);
+    // The organizer keeps the selected variant alongside the manufacturer's code.
+    let model = fields
+        .get("model")
+        .and_then(|value| value.as_str())
+        .filter(|s| s.bytes().any(|b| b.is_ascii_digit()));
+    let name = normalize(model.unwrap_or(title));
     let model = name
         .strip_prefix(&brand)
         .and_then(|s| s.strip_prefix(' '))

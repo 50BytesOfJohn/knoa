@@ -6,6 +6,7 @@ mod decoded;
 mod empty_state;
 mod layout;
 mod placed_card;
+mod products;
 mod up_next;
 
 use gpui::{
@@ -19,6 +20,7 @@ use crate::ui::theme::{DETAIL_WIDTH, GUTTER, MARGIN, SIDEBAR_WIDTH, Theme};
 pub(super) use decoded::{DecodedImages, KEEP_BEYOND};
 pub(super) use layout::{Arrangement, LayoutCache};
 use up_next::UP_NEXT_HEIGHT;
+pub(super) const PRODUCT_BAR: f32 = products::BAR;
 
 const GAP: f32 = 16.;
 /// Cards built above and below the viewport, so fast scrolling doesn't show gaps.
@@ -64,11 +66,15 @@ impl MainView {
         }
         let theme = Theme::get(cx).clone();
         let (left, right) = content_span(window, show_detail);
-        let rail_width = 36.;
-        let width = right - left - rail_width - 8.;
+        let products = self.library.read(cx).place() == Place::Products;
+        let width = right - left - if products { 0. } else { 44. };
         let up_next = self.up_next_items(cx);
         let trash_bar = self.shows_trash_bar(cx);
-        let top = strip_height(!up_next.is_empty(), trash_bar);
+        let top = if products {
+            products::BAR
+        } else {
+            strip_height(!up_next.is_empty(), trash_bar)
+        };
         self.update_layout(width, show_detail, top, cx);
 
         let viewport_height = f32::from(window.viewport_size().height);
@@ -111,7 +117,11 @@ impl MainView {
             let Some(bookmark) = results.get(placed.index) else {
                 continue;
             };
-            canvas = canvas.child(self.placed_card(bookmark, placed, show_summaries, &theme, cx));
+            canvas = if products {
+                canvas.child(self.product_offer(bookmark, placed, cx))
+            } else {
+                canvas.child(self.placed_card(bookmark, placed, show_summaries, &theme, cx))
+            };
         }
 
         let body: AnyElement = if results.is_empty() {
@@ -147,7 +157,11 @@ impl MainView {
                     .on_action(cx.listener(Self::dismiss))
                     .child(div().pt(px(cards_top())).pb(GUTTER).child(body)),
             )
-            .child(self.date_rail(viewport_height, cx))
+            .child(if products {
+                self.product_bar(cx).into_any_element()
+            } else {
+                self.date_rail(viewport_height, cx).into_any_element()
+            })
             .into_any_element()
     }
 

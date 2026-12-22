@@ -167,6 +167,16 @@ impl Fetcher {
     ) -> Fetched {
         let json_ld = jsonld::compact(&meta.json_ld);
         let (mut kind, mut fields) = jsonld::structured(&json_ld).unzip();
+        // A shop's embedded demo video may be its only typed JSON-LD item.
+        if matches!(kind, None | Some(Kind::Video))
+            && matches!(
+                meta.og_type.as_deref(),
+                Some("product" | "product.item" | "og:product")
+            )
+        {
+            kind = Some(Kind::Product);
+            fields = None;
+        }
         if site.kind.is_some() {
             kind = site.kind;
             fields = Some(site.fields);
@@ -327,6 +337,27 @@ fn title_only(url: &Url, note: &str) -> Page {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn product_pages_take_precedence_over_their_demo_videos() {
+        let cache = tempfile::tempdir().unwrap();
+        let fetcher = Fetcher::new(cache.path().to_owned()).unwrap();
+        for product in [
+            r#"<meta property="og:type" content="product">"#,
+            r#"<script type="application/ld+json">{"@type":"ProductGroup"}</script>"#,
+        ] {
+            let html = format!(
+                r#"{product}<script type="application/ld+json">{{"@type":"VideoObject","duration":"PT2M"}}</script>"#
+            );
+            let page = fetcher
+                .fetch_snapshot("https://store.invalid/item", html)
+                .await
+                .unwrap()
+                .page;
+            assert_eq!(page.kind, Some(Kind::Product));
+            assert!(!page.fields.contains_key("duration"));
+        }
+    }
 
     #[tokio::test]
     async fn a_snapshot_is_read_instead_of_the_page() {

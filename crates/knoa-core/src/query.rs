@@ -19,6 +19,8 @@ pub enum Place {
     /// Bookmarks of kind event, shown on a calendar or a list. Device-side like the
     /// Gallery: it isn't part of the sync protocol.
     Events,
+    /// Saved offers grouped locally by product.
+    Products,
     UpNext,
     /// Bookmarks in no folder.
     Unsorted,

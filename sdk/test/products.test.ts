@@ -73,3 +73,27 @@ it("keeps product decisions across devices and removes them with either bookmark
 	first.stop();
 	second.stop();
 });
+
+it("matches manufacturer models across languages and keeps variants separate", async () => {
+	const client = await started(clientFor(new FakeServer()));
+	const { id, mutation } = createWorkspace("Personal", 0);
+	const rows = [
+		["Słuchawki Sony WH-1000XM5 Czarny", "WH-1000XM5 black"],
+		["Sony WH-1000XM5 Zwart", "WH 1000XM5 Black"],
+		["Sony WH-1000XM5", "WH-1000XM5 silver"],
+		["Sony WH-1000XM5", "WH-1000XM5SA black"],
+	].map(([title, model], i): Mutation => ({
+		entity: "bookmark", actor: "user", op: "put", key: String(i), mid: String(i),
+		data: {
+			id: String(i), workspace_id: id, site: i + ".example",
+			url: "https://" + i + ".example", kind: "product", title,
+			fields: { brand: "Sony", model },
+		},
+	}));
+	client.mutate([mutation, ...rows]);
+	await client.settled();
+	const index = productsOf(client.getSnapshot().library, id);
+	expect(index.groups.size).toBe(3);
+	expect(index.byId.get("0")).toHaveLength(2);
+	client.stop();
+});

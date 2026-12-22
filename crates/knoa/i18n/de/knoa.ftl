@@ -623,6 +623,21 @@ main-duration-hours-minutes = { $hours } Std. { $minutes } Min.
 
 ## Detail
 
+products-empty = Speichere ein Produkt, um hier Angebote zu vergleichen.
+products-saved = Gespeicherte Angebote
+products-lowest = Günstigster Preis
+products-link = Verknüpfen
+products-here = Hier verknüpfen
+products-choose = Anderes Angebot verknüpfen mit
+products-separate = Dieses Angebot von der Gruppe trennen
+products-manual = Manuell verknüpft
+products-unknown = Kein Preis
+products-offers = Angebote
+
+detail-shops = Weitere gespeicherte Shops
+detail-barcode = Gleicher Barcode
+detail-possible = Möglicher Treffer
+detail-saved-price = Gespeicherter Preis
 detail-details = Details
 detail-removed-from-browser = Im Browser entfernt, hier behalten
 detail-saved = Gespeichert am { $date }
@@ -716,6 +731,8 @@ kind-other-plural = Sonstiges
 field-address = Adresse
 field-attendance = Teilnahme
 field-author = Autor
+field-model = Modell
+field-gtin = GTIN
 field-brand = Marke
 field-cast = Besetzung
 field-category = Kategorie

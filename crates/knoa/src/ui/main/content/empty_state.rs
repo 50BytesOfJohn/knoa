@@ -35,6 +35,8 @@ impl MainView {
             (t!("main-empty-trash"), t!("main-empty-trash-body"))
         } else if library.place() == Place::NotOrganized {
             (t!("main-empty-caught-up"), t!("main-empty-caught-up-body"))
+        } else if library.place() == Place::Products {
+            (t!("kind-product-plural"), t!("products-empty"))
         } else if library.place() == Place::Gallery {
             (
                 t!("main-empty-no-pictures"),

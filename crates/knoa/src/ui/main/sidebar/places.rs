@@ -19,6 +19,7 @@ use crate::{
     format,
     i18n::{self, t},
     services::organizer::AiStatus,
+    state::library::Library,
     ui::{components::svg_icon, motion, theme::Theme},
 };
 
@@ -41,14 +42,20 @@ pub(super) struct PlaceRows {
 /// The library's counts as the places show them: all but `organizing`, which counts the
 /// queue across every workspace and is followed through the batch instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct PlaceCounts(Counts);
+pub(super) struct PlaceCounts {
+    counts: Counts,
+    products: usize,
+}
 
 impl PlaceCounts {
-    pub fn of(counts: Counts) -> PlaceCounts {
-        PlaceCounts(Counts {
-            organizing: 0,
-            ..counts
-        })
+    pub fn of(library: &Library) -> PlaceCounts {
+        PlaceCounts {
+            counts: Counts {
+                organizing: 0,
+                ..library.counts()
+            },
+            products: library.products().group_count(),
+        }
     }
 }
 
@@ -56,7 +63,7 @@ impl PlaceRows {
     fn rows(&mut self, counts: PlaceCounts, current: Place) -> Rc<[PlaceRow]> {
         let made_for = Some((counts, current, i18n::language()));
         if self.made_for != made_for {
-            self.rows = visible_places(counts.0, current).into();
+            self.rows = visible_places(counts, current).into();
             self.made_for = made_for;
         }
         self.rows.clone()
@@ -75,6 +82,7 @@ pub(in crate::ui::main) fn place_icon(place: Place) -> SharedString {
     match place {
         Place::Everything => line_icon!("layers"),
         Place::Gallery => line_icon!("image"),
+        Place::Products => line_icon!("shopping-bag"),
         Place::Events => line_icon!("calendar"),
         Place::UpNext => line_icon!("bookmark"),
         Place::Unsorted => line_icon!("inbox"),
@@ -85,7 +93,7 @@ pub(in crate::ui::main) fn place_icon(place: Place) -> SharedString {
     }
 }
 
-fn visible_places(counts: Counts, current: Place) -> Vec<PlaceRow> {
+fn visible_places(PlaceCounts { counts, products }: PlaceCounts, current: Place) -> Vec<PlaceRow> {
     let places = [
         (
             Place::Everything,
@@ -104,6 +112,12 @@ fn visible_places(counts: Counts, current: Place) -> Vec<PlaceRow> {
             t!("sidebar-place-events"),
             place_icon(Place::Events),
             counts.events,
+        ),
+        (
+            Place::Products,
+            t!("kind-product-plural"),
+            place_icon(Place::Products),
+            products,
         ),
         (
             Place::UpNext,
@@ -142,7 +156,7 @@ fn visible_places(counts: Counts, current: Place) -> Vec<PlaceRow> {
         .filter(|&(place, _, _, n)| {
             let hideable = matches!(
                 place,
-                Place::Gallery | Place::Events | Place::NotOrganized | Place::SetAside | Place::Trash
+                Place::Gallery | Place::Events | Place::Products | Place::NotOrganized | Place::SetAside | Place::Trash
             );
             !hideable || n > 0 || place == current
         })
@@ -165,13 +179,16 @@ impl SidebarView {
         cx: &mut Context<'_, SidebarView>,
     ) -> gpui::Div {
         let library = self.library.read(cx);
-        let (counts, organizing) = (library.counts(), library.batch().progress().is_some());
+        let (counts, organizing) = (
+            PlaceCounts::of(library),
+            library.batch().progress().is_some(),
+        );
         let organizing = organizing
             && matches!(
                 self.organizer.read(cx).status(),
                 AiStatus::Ready | AiStatus::Cloud
             );
-        let rows = self.places.rows(PlaceCounts::of(counts), current);
+        let rows = self.places.rows(counts, current);
         let in_view = self.not_organized_in_view();
         let turning = organizing && in_view;
         let mut list = div().flex().flex_col().gap(ROW_GAP);

@@ -4,7 +4,7 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use knoa_core::{Bookmark, BookmarkId, FolderTree, Query, Workspace, WorkspaceId};
-use knoa_store::{Counts, Store};
+use knoa_store::{Counts, Products, Store};
 
 use crate::state::facets::{BaseFacets, ResultFacets};
 
@@ -15,6 +15,7 @@ pub(super) const RESULT_LIMIT: usize = 20_000;
 pub(super) struct Request {
     pub workspace: WorkspaceId,
     pub query: Query,
+    pub refresh_products: bool,
     pub selected: Option<BookmarkId>,
     pub base: Base,
     /// The results shown now, kept when nothing in them changed.
@@ -40,6 +41,7 @@ pub(super) struct Loaded {
     pub base_facets: Arc<BaseFacets>,
     /// The base counts were taken from this load, not kept from an earlier one.
     pub base_fresh: bool,
+    pub products: Option<Products>,
     pub counts: Counts,
     pub folders: FolderTree,
     pub tags: Vec<(String, usize)>,
@@ -52,6 +54,7 @@ pub(super) fn load(store: &Store, request: Request) -> knoa_store::Result<Loaded
     let Request {
         workspace,
         query,
+        refresh_products,
         selected: selected_id,
         base,
         current,
@@ -82,6 +85,9 @@ pub(super) fn load(store: &Store, request: Request) -> knoa_store::Result<Loaded
         base_query,
         base_facets,
         base_fresh,
+        products: refresh_products
+            .then(|| store.products(workspace))
+            .transpose()?,
         counts: store.counts(workspace)?,
         folders,
         tags: store.tags(workspace)?,

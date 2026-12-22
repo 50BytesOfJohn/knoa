@@ -12,7 +12,7 @@ use std::{
 
 use gpui::{AppContext as _, Context, EventEmitter, Task};
 use knoa_core::{Bookmark, BookmarkId, Folder, FolderTree, Place, Query, Workspace, WorkspaceId};
-use knoa_store::{AddedLink, Counts, NewLink, Store};
+use knoa_store::{AddedLink, Counts, NewLink, Products, Store};
 
 use crate::state::{
     batch::Batch,
@@ -39,6 +39,7 @@ pub struct Library {
     place: Place,
     search: Search,
     results: Arc<Vec<Bookmark>>,
+    products: Products,
     result_facets: ResultFacets,
     /// Counts for the search without its typed text, and the query they were taken for.
     base_query: Option<Query>,
@@ -87,6 +88,7 @@ impl Library {
             place: Place::Everything,
             search: Search::default(),
             results: Arc::default(),
+            products: Products::default(),
             result_facets: ResultFacets::default(),
             base_query: None,
             base_facets: Arc::default(),
@@ -149,6 +151,10 @@ impl Library {
 
     pub fn results(&self) -> Arc<Vec<Bookmark>> {
         self.results.clone()
+    }
+
+    pub fn products(&self) -> &Products {
+        &self.products
     }
 
     pub fn result_facets(&self) -> &ResultFacets {
@@ -312,6 +318,7 @@ impl Library {
         Request {
             workspace: self.workspace,
             query: self.search.query(self.workspace, self.place),
+            refresh_products: self.base_stale,
             selected: self.selected,
             base,
             current: self.results.clone(),
@@ -331,6 +338,9 @@ impl Library {
         {
             self.set_workspace(first, cx);
             return;
+        }
+        if let Some(products) = loaded.products {
+            self.products = products;
         }
         self.results = loaded.results;
         self.result_facets = loaded.result_facets;

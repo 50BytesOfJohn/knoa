@@ -27,7 +27,7 @@ impl LibraryShown {
     pub fn of(library: &Library) -> LibraryShown {
         LibraryShown {
             place: library.place(),
-            counts: PlaceCounts::of(library.counts()),
+            counts: PlaceCounts::of(library),
             batch: library.batch().progress(),
             folders_generation: library.folders_generation(),
             workspace: library.workspace().map(|w| (w.name.clone(), w.color)),

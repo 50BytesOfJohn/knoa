@@ -31,7 +31,15 @@ pub fn compact(items: &[Value]) -> Vec<Value> {
     items
         .iter()
         .flat_map(flatten)
-        .map(|item| strip(&item))
+        .map(|item| {
+            let mut compact = strip(&item);
+            if has_type(&item, "Product")
+                && let Some((price, currency)) = offer(&item)
+            {
+                compact["offers"] = serde_json::json!({"price": price, "priceCurrency": currency});
+            }
+            compact
+        })
         .filter(|item| !item.as_object().is_some_and(Map::is_empty))
         .collect()
 }
@@ -133,7 +141,7 @@ fn kind_of(schema_type: &str) -> Option<Kind> {
         "Recipe" => Kind::Recipe,
         "VideoObject" => Kind::Video,
         "Book" => Kind::Book,
-        "Product" => Kind::Product,
+        "Product" | "ProductGroup" => Kind::Product,
         "PodcastEpisode" | "PodcastSeries" => Kind::Podcast,
         "SoftwareApplication" | "WebApplication" | "MobileApplication" => Kind::App,
         "Restaurant" | "LocalBusiness" | "Place" | "Hotel" | "Museum" | "TouristAttraction" => {
@@ -155,6 +163,28 @@ fn types(item: &Value) -> impl Iterator<Item = &str> {
 
 fn has_type(item: &Value, schema_type: &str) -> bool {
     types(item).any(|t| t == schema_type)
+}
+
+// Never combine the price of one variant with the currency of another.
+fn offer(item: &Value) -> Option<(f64, String)> {
+    let offer = match item.get("offers")? {
+        Value::Array(items) => match items.as_slice() {
+            [only] => only,
+            _ => return None,
+        },
+        single => single,
+    };
+    let price = offer.get("price")?;
+    let amount = match price {
+        Value::String(s) => s.trim().parse::<f64>().ok()?,
+        _ => price.as_f64()?,
+    };
+    let currency = offer.get("priceCurrency")?.as_str()?.trim();
+    (amount.is_finite()
+        && amount >= 0.
+        && currency.len() == 3
+        && currency.bytes().all(|c| c.is_ascii_alphabetic()))
+    .then(|| (amount, currency.to_ascii_uppercase()))
 }
 
 fn fields_for(kind: Kind, item: &Value) -> Fields {
@@ -208,6 +238,12 @@ fn fields_for(kind: Kind, item: &Value) -> Fields {
             fields.insert((*field).to_owned(), value);
         }
     }
+    if kind == Kind::Product
+        && let Some((price, currency)) = offer(item)
+    {
+        fields.insert("price".into(), Value::from(price));
+        fields.insert("currency".into(), Value::from(currency));
+    }
     fields
 }
 
@@ -247,6 +283,21 @@ mod tests {
             Value::Object(fields),
             json!({"brand":"Sony","gtin":"036000291452"})
         );
+    }
+
+    #[test]
+    fn single_offer_preserves_a_price_and_currency_together() {
+        let single = json!({"price":"249.95","priceCurrency":"eur"});
+        for offers in [single.clone(), json!([single])] {
+            let item = json!({"@type":"Product","offers":offers});
+            let (_, fields) = structured(&compact(&[item])).unwrap();
+            assert_eq!(
+                Value::Object(fields),
+                json!({"price":249.95,"currency":"EUR"})
+            );
+        }
+        let item = json!({"@type":"Product","offers":[single,{"price":45,"priceCurrency":"USD"}]});
+        assert!(structured(&compact(&[item])).unwrap().1.is_empty());
     }
 
     #[test]
