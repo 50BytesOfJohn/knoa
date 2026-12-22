@@ -10,6 +10,10 @@ on:
         description: Version to release, like 0.2.0 or 0.2.0-beta.1 (a pre-release, which no app is offered)
         required: true
         type: string
+      retry_on_intel:
+        description: Publish an existing release tag on Intel when Apple silicon runners are unavailable
+        type: boolean
+        default: false
       draft:
         description: Create the release as a draft (nothing ships until it's published)
         type: boolean
@@ -43,24 +47,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Verify the release being retried
+        if: inputs.retry_on_intel
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          tag="refs/tags/v$VERSION"
+          git merge-base --is-ancestor "$tag" HEAD
+          [[ $(git log -1 --format=%s "$tag") == "Release $VERSION" ]]
+          git diff --exit-code "$tag" HEAD -- . ':(exclude).github/workflows/release.yml'
       - name: Check the tag is new
+        if: ${{ !inputs.retry_on_intel }}
         run: |
           if git rev-parse -q --verify "refs/tags/v${{ inputs.version }}" >/dev/null; then
             echo "::error::v${{ inputs.version }} already exists"; exit 1
           fi
       - run: rustup show active-toolchain || rustup toolchain install
+        if: ${{ !inputs.retry_on_intel }}
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        if: ${{ !inputs.retry_on_intel }}
         with:
           tool: git-cliff
       - name: Bump the version
+        if: ${{ !inputs.retry_on_intel }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
           sed -i "0,/^version = \".*\"$/s//version = \"$VERSION\"/" Cargo.toml
           cargo update --workspace
       - name: Write the changelog
+        if: ${{ !inputs.retry_on_intel }}
         run: git-cliff --tag "v${{ inputs.version }}" -o CHANGELOG.md
       - name: Commit and tag
+        if: ${{ !inputs.retry_on_intel }}
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -74,7 +93,7 @@ jobs:
   publish:
     name: Build, sign, notarize and publish
     needs: prepare
-    runs-on: macos-26
+    runs-on: ${{ inputs.retry_on_intel && 'macos-26-intel' || 'macos-26' }}
     environment: release
     permissions:
       contents: write
