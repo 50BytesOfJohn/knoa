@@ -3,6 +3,11 @@
 What changed in each Knoa release. Downloads are on the
 [releases page](https://github.com/50BytesOfJohn/knoa/releases).
 
+## [0.14.0](https://github.com/50BytesOfJohn/knoa/releases/tag/v0.14.0) - 2026-12-22
+
+### Added
+
+- Add Products and compare saved offers across shops ([#59](https://github.com/50BytesOfJohn/knoa/pull/59))
 ## [0.13.1](https://github.com/50BytesOfJohn/knoa/releases/tag/v0.13.1) - 2026-12-05
 
 ### Fixed
