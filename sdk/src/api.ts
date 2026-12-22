@@ -73,7 +73,7 @@ export class Api {
 	}
 
 	pull(cursor: number): Promise<PullResponse> {
-		return this.call("GET", `/v1/sync/pull?cursor=${cursor}&limit=${MAX_PULL}`);
+		return this.call("GET", `/v1/sync/pull?cursor=${cursor}&limit=${MAX_PULL}&products=1`);
 	}
 
 	me(): Promise<Account> {

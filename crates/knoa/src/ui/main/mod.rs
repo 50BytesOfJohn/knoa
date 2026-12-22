@@ -74,6 +74,7 @@ pub struct MainView {
     scroll: ScrollHandle,
     selected: Option<BookmarkId>,
     detail_open: bool,
+    linking_product: Option<BookmarkId>,
     /// The bookmark whose folder chips show every folder, to add it to another.
     folder_picker: Option<BookmarkId>,
     tag_edits: Option<TagEdits>,
@@ -128,6 +129,7 @@ impl MainView {
             scroll: ScrollHandle::new(),
             selected: None,
             detail_open: false,
+            linking_product: None,
             folder_picker: None,
             tag_edits: None,
             heading_edit: None,
@@ -145,6 +147,18 @@ impl MainView {
     /// The selection outlives filing it elsewhere, so it can be filed again or opened. It
     /// ends when the bookmark is deleted, or trashed or restored: those send it away.
     fn on_library_changed(&mut self, window: &mut Window, cx: &mut Context<'_, MainView>) {
+        let library = self.library.read(cx);
+        if library.place() == Place::Products {
+            // Decisions can change without changing a single bookmark.
+            self.layout = LayoutCache::default();
+        }
+        if library.place() != Place::Products
+            || self
+                .linking_product
+                .is_some_and(|id| library.products().listing(id).is_none())
+        {
+            self.linking_product = None;
+        }
         self.pill.forget_derived();
         self.sync_input(window, cx);
         let library = self.library.read(cx);
@@ -188,6 +202,7 @@ impl MainView {
     fn show_place(&mut self, place: Place, cx: &mut Context<'_, MainView>) {
         self.confirm_empty_trash = false;
         if self.library.read(cx).place() != place {
+            self.linking_product = None;
             self.collapse_refine(cx);
         }
         if let Place::Folder(id) = place {
@@ -227,7 +242,9 @@ impl MainView {
         if self.collapse_refine(cx) {
             return;
         }
-        if self.overlay.is_some() {
+        if self.linking_product.take().is_some() {
+            cx.notify();
+        } else if self.overlay.is_some() {
             self.close_overlay(window, cx);
         } else if !self.library.read(cx).search().is_empty() {
             self.clear_search(window, cx);

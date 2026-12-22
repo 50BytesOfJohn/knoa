@@ -62,6 +62,10 @@ impl Filter {
                         .map(|kind| Value::Text(kind.slug().into())),
                 );
             }
+            Place::Products => {
+                conditions.push("b.kind = ?".into());
+                filter.params.push(Value::Text(Kind::Product.slug().into()));
+            }
             Place::Events => {
                 conditions.push("b.kind = ?".into());
                 filter.params.push(Value::Text(Kind::Event.slug().into()));

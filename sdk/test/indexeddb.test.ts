@@ -10,7 +10,7 @@ import { workspaceChange } from "./fixtures";
 beforeEach(() => vi.stubGlobal("indexedDB", new IDBFactory()));
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([1, 2])("upgrades version %i without losing rows, cursor or unsent edits", async (version) => {
+it.each([1, 2, 3])("replays version %i without losing rows or unsent edits", async (version) => {
 	const page = revive.steps[1]?.expect as unknown as PullResponse;
 	const rows = page.changes.flatMap((change) => change.deleted ? [] : [{
 		entity: change.entity, key: change.key, data: change.data,
@@ -20,13 +20,13 @@ it.each([1, 2])("upgrades version %i without losing rows, cursor or unsent edits
 	await legacyDatabase("upgrade", version, original);
 	const storage = new IndexedDbStorage("upgrade");
 	const upgraded = await storage.load();
-	expect(upgraded).toEqual({ ...original, rows: expect.arrayContaining(rows), revision: 0 });
+	expect(upgraded).toEqual({ ...original, cursor:0, rows: expect.arrayContaining(rows), revision: 0 });
 	expect(upgraded?.rows).toHaveLength(rows.length);
 	await storage.save({
 		revision: upgraded?.revision, cursor: page.cursor,
 		put: [], remove: [], enqueue: [], dequeue: [],
 	});
-	expect(await storage.load()).toEqual({ ...upgraded, revision: 1 });
+	expect(await storage.load()).toEqual({ ...upgraded, cursor:page.cursor, revision: 1 });
 });
 
 it("compares revisions and commits rows, cursor and outbox in one transaction", async () => {

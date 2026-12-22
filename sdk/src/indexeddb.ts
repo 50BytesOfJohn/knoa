@@ -100,7 +100,7 @@ export class IndexedDbStorage implements Storage {
 
 	private open(): Promise<IDBDatabase> {
 		this.db ??= new Promise((resolve, reject) => {
-			const open = indexedDB.open(this.name, 3);
+			const open = indexedDB.open(this.name, 4);
 			open.onupgradeneeded = (event) => {
 				const db = open.result;
 				if (event.oldVersion < 1) {
@@ -154,7 +154,8 @@ function upgradeMeta(tx: IDBTransaction | null, oldVersion: number): void {
 				outbox.put({ seq, mutation } satisfies OutboxEntry, mutation.mid);
 			});
 		}
-		metas.put({ cursor: meta.cursor, revision: 0 } satisfies Meta, "state");
+		// Replay once to collect product matches skipped by older clients.
+		metas.put({ cursor: 0, revision: meta.revision ?? 0 } satisfies Meta, "state");
 	};
 }
 

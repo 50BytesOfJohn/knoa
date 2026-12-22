@@ -64,6 +64,26 @@ pub(super) fn record_bookmark_links(conn: &Connection, bookmarks: Bookmarks) -> 
     for (bookmark, folder, origin) in links {
         by(&origin).folder_link(bookmark, folder)?;
     }
+    record_products(conn, bookmark)
+}
+
+pub(crate) fn record_products(conn: &Connection, bookmark: Option<i64>) -> Result<()> {
+    let user = Recorder::user(conn)?;
+    if !user.is_linked() {
+        return Ok(());
+    }
+    let filter = if bookmark.is_some() {
+        "WHERE first_id=?1 OR second_id=?1"
+    } else {
+        ""
+    };
+    for (a, b, linked) in rows::<(i64, i64, bool)>(
+        conn,
+        &format!("SELECT first_id,second_id,linked FROM product_matches {filter}"),
+        bookmark,
+    )? {
+        user.product_match(a, b, linked)?;
+    }
     Ok(())
 }
 

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use super::rows::{
     Bookmark, BookmarkFolder, BookmarkPatch, BookmarkTag, BookmarkText, Folder, FolderPatch,
-    Workspace, WorkspacePatch,
+    ProductMatch, Workspace, WorkspacePatch,
 };
 use crate::Origin;
 
@@ -17,16 +17,18 @@ pub enum Entity {
     BookmarkTag,
     BookmarkFolder,
     BookmarkText,
+    ProductMatch,
 }
 
 impl Entity {
-    pub const ALL: [Entity; 6] = [
+    pub const ALL: [Entity; 7] = [
         Entity::Workspace,
         Entity::Folder,
         Entity::Bookmark,
         Entity::BookmarkTag,
         Entity::BookmarkFolder,
         Entity::BookmarkText,
+        Entity::ProductMatch,
     ];
 
     pub fn slug(self) -> &'static str {
@@ -36,6 +38,7 @@ impl Entity {
             Entity::Bookmark => "bookmark",
             Entity::BookmarkTag => "bookmark_tag",
             Entity::BookmarkFolder => "bookmark_folder",
+            Entity::ProductMatch => "product_match",
             Entity::BookmarkText => "bookmark_text",
         }
     }
@@ -72,6 +75,7 @@ pub enum Edit {
     BookmarkTag(Op<BookmarkTag>),
     BookmarkFolder(Op<BookmarkFolder>),
     BookmarkText(Op<BookmarkText>),
+    ProductMatch(Op<ProductMatch>),
 }
 
 /// `put` creates the row or changes the columns in `data`; `delete` leaves a tombstone,
@@ -154,6 +158,7 @@ pub enum Changed {
     BookmarkTag(RowState<BookmarkTag>),
     BookmarkFolder(RowState<BookmarkFolder>),
     BookmarkText(RowState<BookmarkText>),
+    ProductMatch(RowState<ProductMatch>),
 }
 
 impl Change {
@@ -164,6 +169,7 @@ impl Change {
             Changed::Bookmark(_) => Entity::Bookmark,
             Changed::BookmarkTag(_) => Entity::BookmarkTag,
             Changed::BookmarkFolder(_) => Entity::BookmarkFolder,
+            Changed::ProductMatch(_) => Entity::ProductMatch,
             Changed::BookmarkText(_) => Entity::BookmarkText,
         }
     }

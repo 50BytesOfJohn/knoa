@@ -219,7 +219,7 @@ fn choices(search: &Search, place: Place, results: &ResultFacets) -> Rc<[Choice]
         .filter(|(tag, n)| *n > 0 && *n < results.total && !search.has_tag(tag))
         .map(|(tag, n)| Choice::Tag(tag.clone(), *n));
     let kinds = results.kinds.iter().map(|&(kind, n)| Choice::Kind(kind, n));
-    let tags_first = matches!(place, Place::Gallery | Place::Events);
+    let tags_first = matches!(place, Place::Gallery | Place::Events | Place::Products);
     let one_kind_for_all = matches!(results.kinds.as_slice(), [(_, n)] if *n == results.total);
     let several_kinds = results.kinds.len() > 1;
     let choices: Box<dyn Iterator<Item = Choice>> = if search.is_empty() {

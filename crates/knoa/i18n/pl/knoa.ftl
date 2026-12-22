@@ -666,6 +666,21 @@ main-duration-hours-minutes = { $hours } godz. { $minutes } min
 
 ## Detail
 
+products-empty = Zapisz produkt, aby porównać oferty.
+products-saved = Zapisane oferty
+products-lowest = Najniższa
+products-link = Połącz
+products-here = Połącz tutaj
+products-choose = Wybierz ofertę do połączenia z
+products-separate = Oddziel tę ofertę od grupy
+products-manual = Połączono ręcznie
+products-unknown = Brak ceny
+products-offers = Oferty
+
+detail-shops = Inne zapisane sklepy
+detail-barcode = Ten sam kod kreskowy
+detail-possible = Możliwe dopasowanie
+detail-saved-price = Zapisana cena
 detail-details = Szczegóły
 detail-removed-from-browser = Usunięto z przeglądarki, zachowano tutaj
 detail-saved = Zapisano { $date }
@@ -759,6 +774,8 @@ kind-other-plural = Inne
 field-address = Adres
 field-attendance = Udział
 field-author = Autor
+field-model = Model
+field-gtin = GTIN
 field-brand = Marka
 field-cast = Obsada
 field-category = Kategoria

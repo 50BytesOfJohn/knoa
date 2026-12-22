@@ -5,6 +5,7 @@ mod filing;
 mod heading;
 mod more;
 mod sections;
+mod shops;
 mod tags;
 
 pub(super) use heading::HeadingEdit;
@@ -55,6 +56,7 @@ impl MainView {
                     .flex_col()
                     .gap_6()
                     .children(self.detail_notice(&bookmark, cx))
+                    .children(self.detail_shops(&bookmark, cx))
                     .children(sections::fields(&bookmark, &theme))
                     .children(self.detail_tags(&bookmark, in_trash, cx))
                     // A bookmark in Trash is out of every folder's view, so it can't be filed.

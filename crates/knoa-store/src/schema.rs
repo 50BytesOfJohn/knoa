@@ -329,6 +329,19 @@ ALTER TABLE bookmarks ADD COLUMN summary_origin TEXT NOT NULL DEFAULT 'ai'
 -- without room. It waits for this Mac's organizer or the next month.
 ALTER TABLE jobs ADD COLUMN refused_month TEXT;
 ",
+    r"
+-- Local decisions survive trash and restore, but never outlive either bookmark.
+CREATE TABLE product_matches (
+    first_id INTEGER NOT NULL REFERENCES bookmarks(id) ON DELETE CASCADE,
+    second_id INTEGER NOT NULL REFERENCES bookmarks(id) ON DELETE CASCADE,
+    linked INTEGER NOT NULL CHECK (linked IN (0, 1)),
+    PRIMARY KEY (first_id, second_id),
+    CHECK (first_id < second_id)
+);
+CREATE INDEX product_matches_second ON product_matches(second_id);
+",
+    // Older clients advanced past product decisions they did not request.
+    "UPDATE sync_state SET cursor=0;",
 ];
 
 /// Runs with foreign keys off: rebuilding a table drops the old one, which would otherwise
@@ -348,6 +361,9 @@ pub fn migrate(conn: &mut Connection) -> Result<()> {
             continue;
         }
         tx.execute_batch(sql)?;
+        if index == 16 {
+            crate::sync::record_products(&tx, None)?;
+        }
         tx.pragma_update(None, "user_version", index + 1)?;
         tx.commit()?;
     }

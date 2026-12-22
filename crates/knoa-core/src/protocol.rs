@@ -16,7 +16,7 @@ pub use account::{
 pub use mcp::{McpAccess, McpSettings, McpSettingsResponse};
 pub use rows::{
     Bookmark, BookmarkFolder, BookmarkPatch, BookmarkStatus, BookmarkTag, BookmarkText, Folder,
-    FolderPatch, ListedTag, Workspace, WorkspacePatch,
+    FolderPatch, ListedTag, ProductMatch, Workspace, WorkspacePatch,
 };
 pub use sync::{
     Change, Changed, Edit, Entity, Mutation, MutationResult, MutationStatus, Op, PullResponse,

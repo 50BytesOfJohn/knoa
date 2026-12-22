@@ -61,6 +61,7 @@ pub(super) fn scope_chip(library: &Library, theme: &Theme) -> Option<Chip> {
 fn place_name(place: Place) -> String {
     match place {
         Place::Gallery => t!("main-place-gallery"),
+        Place::Products => t!("kind-product-plural"),
         Place::Events => t!("main-place-events"),
         Place::UpNext => t!("main-place-up-next"),
         Place::Unsorted => t!("main-place-unsorted"),

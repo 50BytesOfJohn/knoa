@@ -55,8 +55,10 @@
     "description": "A physical or digital product for sale: shop page, product listing.",
     "key_facts": ["price", "brand"],
     "fields": [
+      { "name": "model", "type": "text", "description": "Manufacturer model code or set number with digits for the product itself, as printed in the product name, followed by its selected variant (color in English, capacity, size or pack count). Use the same format in every language, e.g. ABC-123 black or 12345. Omit brand, store SKU, region codes, marketing and standard included accessories. Never use a compatible device model for an accessory. Null if unknown." },
+      { "name": "gtin", "type": "text", "description": "GTIN, EAN or UPC barcode digits explicitly printed for this exact variant, preserving leading zeros. Never infer or use a store SKU." },
       { "name": "brand", "type": "text", "description": "Brand or maker" },
-      { "name": "price", "type": "number", "description": "Price as a number" },
+      { "name": "price", "type": "number", "description": "Current single-item sale price, excluding shipping, installments and discounts that require a code. Null when no price is visible." },
       { "name": "currency", "type": "text", "description": "ISO currency code" },
       { "name": "category", "type": "text", "description": "Product category, in the language you write in", "translated": true }
     ]

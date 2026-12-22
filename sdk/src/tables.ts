@@ -18,6 +18,7 @@ export function emptyTables(): Tables {
 		bookmark_tag: new Map(),
 		bookmark_folder: new Map(),
 		bookmark_text: new Map(),
+		product_match: new Map(),
 	};
 }
 
@@ -40,6 +41,7 @@ const REQUIRED: { [E in Entity]: (keyof Rows[E])[] } = {
 	bookmark_tag: ["bookmark_id", "tag"],
 	bookmark_folder: ["bookmark_id", "folder_id"],
 	bookmark_text: ["bookmark_id", "text"],
+	product_match: ["bookmark_id", "other_id", "linked"],
 };
 
 const DEFAULTS: { [E in Entity]: Partial<Rows[E]> } = {
@@ -86,6 +88,7 @@ const DEFAULTS: { [E in Entity]: Partial<Rows[E]> } = {
 	bookmark_tag: { origin: "user", excluded: false },
 	bookmark_folder: { origin: "user", probability: null, excluded: false },
 	bookmark_text: {},
+	product_match: {},
 };
 
 /**
@@ -147,6 +150,10 @@ export function deleteRow(
 		remove("bookmark_text", k);
 	}
 	if (bookmarks.size > 0) {
+		for (const [k, link] of tables.product_match) {
+			if (bookmarks.has(link.bookmark_id) || bookmarks.has(link.other_id))
+				remove("product_match", k);
+		}
 		for (const [k, link] of tables.bookmark_tag) {
 			if (bookmarks.has(link.bookmark_id)) remove("bookmark_tag", k);
 		}

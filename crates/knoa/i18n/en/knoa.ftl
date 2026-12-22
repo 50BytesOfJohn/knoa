@@ -623,6 +623,21 @@ main-duration-hours-minutes = { $hours }h { $minutes }m
 
 ## Detail
 
+products-empty = Save a product to compare offers here.
+products-saved = Saved offers
+products-lowest = Lowest
+products-link = Link
+products-here = Link here
+products-choose = Choose another offer to link with
+products-separate = Separate this offer from the group
+products-manual = Linked by you
+products-unknown = Price unavailable
+products-offers = Offers
+
+detail-shops = Other saved shops
+detail-barcode = Same barcode
+detail-possible = Possible match
+detail-saved-price = Saved price
 detail-details = Details
 detail-removed-from-browser = Removed from the browser, kept here
 detail-saved = Saved { $date }
@@ -716,6 +731,8 @@ kind-other-plural = Other
 field-address = Address
 field-attendance = Attendance
 field-author = Author
+field-model = Model
+field-gtin = GTIN
 field-brand = Brand
 field-cast = Cast
 field-category = Category

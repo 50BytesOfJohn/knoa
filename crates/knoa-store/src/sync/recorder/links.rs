@@ -97,6 +97,20 @@ impl Recorder<'_> {
         self.put(Entity::BookmarkFolder, &key, &row)
     }
 
+    pub fn product_match(&self, first: i64, second: i64, linked: bool) -> Result<()> {
+        let (Some(a), Some(b)) = (self.bookmark_key(first)?, self.bookmark_key(second)?) else {
+            return Ok(());
+        };
+        let [bookmark_id, other_id] = if a < b { [a, b] } else { [b, a] };
+        let key = format!("{bookmark_id}/{other_id}");
+        let row = knoa_core::protocol::ProductMatch {
+            bookmark_id,
+            other_id,
+            linked,
+        };
+        self.put(Entity::ProductMatch, &key, &row)
+    }
+
     /// Records the bookmark's page text, if it has any.
     pub fn text(&self, bookmark: i64) -> Result<()> {
         if !self.linked {
